@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-17
+
+### Added
+
+- The Usage projection graph now supports hover inspection: a crosshair, highlighted day marker, and floating tooltip with the date, usage or forecast percentage, and daily average.
+
 ### Changed
 
 - Migrated the GUI from the legacy `@opencode/plugin/gui` Solid `.cjs` bundle to the OpenCode 2.6 Psychoscript GUI plugin format under `gui/` (`plugin.toml` contract 1.15, CommonJS modules, declarative `@opencode/ui` nodes, semantic tokens, `Server`/`Http` host services).
@@ -78,4 +84,5 @@ Initial public release.
 [0.1.1]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.0...v0.1.1
 [0.1.2]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.1...v0.1.2
 [0.1.3]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.2...v0.1.3
-[Unreleased]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.3...HEAD
+[0.1.4]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.3...v0.1.4
+[Unreleased]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.4...HEAD

@@ -175,6 +175,8 @@ OpenCode Desktop 2.6.0+ with the Psychoscript GUI plugin API (`@opencode/plugin`
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
+**0.1.4** (2026-12-17) — migrates the GUI to the OpenCode 2.6 Psychoscript plugin API and adds projection graph hover inspection.
+
 **0.1.3** (2026-11-09) — prorates the first model day from the exact Go start.
 
 **0.1.2** (2026-11-09) — aligns the usage projection with the server meter and fixes the model range.
