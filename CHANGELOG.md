@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Migrated the GUI from the legacy `@opencode/plugin/gui` Solid `.cjs` bundle to the OpenCode 2.6 Psychoscript GUI plugin format under `gui/` (`plugin.toml` contract 1.15, CommonJS modules, declarative `@opencode/ui` nodes, semantic tokens, `Server`/`Http` host services).
+- Moved credential, Go usage, Console limits/models, and local session-stats reads into the window half using `Server.RequestAsync` and `Http.FetchAsync`; removed the Electron main-process IPC contract and the Vite/Solid build.
+- Updated the composer pill to show the tightest window text with allowed warning/danger tones (the legacy CSS ring injection was removed), and rebuilt the popover card and Settings page with native UI nodes and `view.Memo`.
+- The Settings page title is now the static **OpenCode plan usage**; the detected plan name is rendered in the page body. The usage projection SVG is rendered through `Images.FromSvg`.
+- Tests now import and exercise the new `gui/*.js` modules directly; `npm run typecheck:gui` checks the CommonJS GUI files against `@opencode/plugin` 2.6.0.
+
+### Removed
+
+- Local `auth.json` and `OPENCODE_GO_API_KEY` credential fallbacks (the sandboxed window has no filesystem or environment access; credentials come from the OpenCode server's `/api/credential` endpoint).
+- Legacy GUI build files and dependencies: `vite.config.ts`, `dist/gui-experimental.cjs`, `src/*.tsx`, old `src/*.ts` copies, `solid-js`, `vite`, and `vite-plugin-solid`.
+
 ## [0.1.3] - 2026-11-09
 
 ### Fixed

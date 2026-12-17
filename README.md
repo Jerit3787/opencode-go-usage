@@ -1,21 +1,23 @@
 # opencode-go-usage
 
-A Claude-style usage viewer for OpenCode Go inside OpenCode Desktop.
+A Claude-style usage viewer for OpenCode Go inside OpenCode Desktop 2.6+.
 
-It shows the rolling 5-hour, weekly, and monthly OpenCode Go limits as a circular meter in the composer pill row. Click the pill for a popover with the three meters, reset times, percentages, and a **See all** link. The full **Go usage** page in Settings has the same data plus manual refresh and Console links.
+It shows the rolling 5-hour, weekly, and monthly OpenCode Go limits as a composer pill above the session composer. The pill shows the tightest window as text (for example `mo 78%`) and uses the warning/danger tone at 70%/90%. Click it for a native popover with the three meters, reset times, updated time, and a **See all →** button. The full **OpenCode plan usage** page in Settings has the same data plus manual refresh, Console links, the usage projection graph, and the model breakdown.
 
 ```
-composer pill:  ◔ 5h 27%   (ring + tightest window)
+composer pill:  5h 27%   (tightest window; warning/danger tone when high)
 popover:        Plan usage limits · Go
                 5-hour limit    Resets 6:40 PM    27%
-                Weekly          Resets Sun 6:00 PM 18%
+                Weekly · all models  Resets Sun 6:00 PM  18%
                 Monthly         Resets 22 Nov      81%
                 Updated 2:32 PM              See all →
 ```
 
-The ring always shows the tightest of the three windows, so a nearly exhausted weekly or monthly cap cannot hide behind a healthy 5-hour number. It turns amber at 70% and red at 90% or when the plan reports a limit.
+The tightest of the three windows is always used, so a nearly exhausted weekly or monthly cap cannot hide behind a healthy 5-hour number. It turns amber at 70% and red at 90% or when the plan reports a limit.
 
 ## Screenshots
+
+> The screenshots below show the legacy 0.1.x GUI. The OpenCode 2.6 plugin keeps the same meters, cards, and data using native declarative UI nodes.
 
 ### Composer popover
 
@@ -29,7 +31,7 @@ The popover shows the plan name and all three meters. Settings shows the same me
 
 ## What it reads
 
-The plugin uses the active `opencode-go` API key that OpenCode already stores. It calls:
+The plugin runs in the OpenCode Desktop window half as a Psychoscript GUI plugin (`gui/plugin.toml`, contract 1.15, capability `network`). It reads the active `opencode-go` API key through the OpenCode server's `/api/credential` endpoint and calls:
 
 ```
 GET https://opencode.ai/zen/go/v1/usage
@@ -37,7 +39,7 @@ GET https://opencode.ai/zen/go/v1/usage
 
 The response contains `rolling`, `weekly`, and `monthly` percentages and reset times. This is the same data the Go console shows; the plugin does not estimate spend.
 
-When the desktop app is signed in to OpenCode Console, the plugin prefers the app's `/api/experimental/usage/limits` endpoint. It returns the Console workspace and the same Go meters, so the aggregate meters and the **View in Console** link follow the signed-in workspace. If Console is not connected, the plugin falls back to the Go API key endpoint.
+When the OpenCode server is signed in to OpenCode Console, the plugin prefers the server's `/api/experimental/usage/limits?location[directory]=...` endpoint. It returns the Console workspace and the same Go meters, so the aggregate meters and the **View in Console** link follow the signed-in workspace. If Console is not connected, the plugin falls back to the Go API key endpoint. The directory comes from the active composer or routed session.
 
 The plugin also reads the Console per-model activity endpoint from the same signed-in workspace:
 
@@ -45,11 +47,13 @@ The plugin also reads the Console per-model activity endpoint from the same sign
 GET https://opencode.ai/console/api/usage/models?from=YYYY-MM-DD&to=YYYY-MM-DD&pageSize=100
 ```
 
-It returns requests, tokens, and list cost per model. Those costs feed the per-model card. The Console token never leaves the main process and is never returned to the window.
+It returns requests, tokens, and list cost per model. Those costs feed the per-model card. The Console OAuth token is read from the OpenCode server's `/api/credential` endpoint in the plugin window and is sent only as the `Authorization` header to the Console endpoints; it is not written to plugin storage or logged.
 
 The **Usage projection** card reads `GET /api/activity/go` for the current Go period's daily activity. It uses the server's monthly meter for the current percentage, distributes that percentage across the daily Console costs, and plots the cumulative line, a linear month-end forecast, and the 100% monthly limit. It does not divide cost by a plan price or a dollar pool.
 
-If the active server is remote (for example, an OpenCode instance reached over SSH) and that server has no Console sign-in, the plugin falls back to **this desktop's** Console account. The card labels that source as `via this desktop`. The Console activity is account-wide, so it still covers the remote Go usage; the server meters remain the remote server's meters.
+If the active server is remote (for example, an OpenCode instance reached over SSH) and that server has no Console sign-in, the plugin falls back to the **local desktop server's** Console account. The card labels that source as `via this desktop`. The Console activity is account-wide, so it still covers the remote Go usage; the server meters remain the remote server's meters.
+
+The legacy Electron main-process `auth.json` and `OPENCODE_GO_API_KEY` fallbacks were removed: the GUI window sandbox has no filesystem or environment access. Credentials now come only from the OpenCode server's `/api/credential` endpoint.
 
 ## Model breakdown
 
@@ -102,20 +106,16 @@ Overrides require the object form of the plugin entry:
 }
 ```
 
-If the calculated total and the server monthly meter differ, the card shows both numbers. The server meter is authoritative; the card does not fabricate a matching allowance. The model card prorates the first calendar day from the exact Go period start, so usage before an upgrade is excluded; remaining differences are meter rounding. When Console is not connected, the card falls back to this server's local session stats and labels the source as local. Local spend can miss other clients and models whose cost was not recorded.
+If the calculated total and the server monthly meter differ, the card shows both numbers. The server meter is authoritative; the card does not fabricate a matching allowance. The model card prorates the first calendar day from the exact Go period start, so usage before an upgrade is excluded; remaining differences are meter rounding. When Console is not connected, the card falls back to this server's local session stats (`/api/experimental/session/stats?from=...&to=...&tools=none`) and labels the source as local. Local spend can miss other clients and models whose cost was not recorded.
 
 ## Install
 
-Clone and build the plugin:
+Clone the plugin directory and add its absolute path to the global `~/.config/opencode/opencode.jsonc`:
 
 ```sh
 git clone https://github.com/Jerit3787/opencode-go-usage.git
 cd opencode-go-usage
-npm install
-npm run build
 ```
-
-Add the absolute plugin directory to the global `~/.config/opencode/opencode.jsonc`:
 
 ```jsonc
 {
@@ -126,9 +126,9 @@ Add the absolute plugin directory to the global `~/.config/opencode/opencode.jso
 }
 ```
 
-Replace `/absolute/path/to/opencode-go-usage` with the directory you cloned into.
+Replace `/absolute/path/to/opencode-go-usage` with the directory you cloned into. OpenCode Desktop 2.6 loads the GUI plugin directly from `gui/plugin.toml` (exported as `./gui-experimental`); there is no build step or `.cjs` bundle. `npm install` is only needed for development, tests, and type-checking.
 
-OpenCode reloads plugins after the config change. No app restart is needed. For local development, `npm run watch` rebuilds the GUI bundle and the app reloads it on each change.
+OpenCode reloads plugins after the config change. No app restart is needed.
 
 The plugin is listed under **Settings › Extensions › Plugins**. Turn it off there to hide it without removing the config entry.
 
@@ -138,11 +138,11 @@ Remove the plugin directory entry from `plugins` in `~/.config/opencode/opencode
 
 ## Privacy
 
-- The Go API key and Console OAuth token are read in the Electron main process.
-- The Go key is used only for the Go usage GET. The Console token is used only for the Console usage GETs.
-- Neither secret is returned to the window, written to plugin storage, or logged.
+- The plugin runs in the OpenCode Desktop window half (Psychoscript sandbox). It reads the OpenCode Go API key and Console OAuth credential through the active OpenCode server's `/api/credential` endpoint using `Server.RequestAsync`. The legacy Electron main-process reader, `auth.json` fallback, and `OPENCODE_GO_API_KEY` fallback were removed.
+- The Go key is used only for the Go usage GET. The Console token is used only for the Console usage GETs, sent with the `Authorization: Bearer` header (plus `x-org-id` for Console).
+- Neither secret is written to plugin storage, displayed, or logged. Error logging records only the server key and state name.
 - The plugin sends no telemetry, prompts, code, or session content.
-- The only requests are the local OpenCode credential read, the local session-stats read, the local Console usage-limits read, the Console per-model usage reads, the Console Go activity read, the Console billing-invoice read, and the Go usage GET.
+- The only requests are the local OpenCode server reads (`/api/credential`, `/api/experimental/usage/limits`, `/api/experimental/session/stats`), the Console per-model usage reads, the Console Go activity read, the Console billing-invoice read, and the Go usage GET.
 - The model breakdown reads only model IDs, costs, and token counts; it never reads prompts or message content.
 - Only percentages, reset times, model spend, and token counts are displayed.
 
@@ -152,15 +152,24 @@ Remove the plugin directory entry from `plugins` in `~/.config/opencode/opencode
 npm install
 npm test
 npm run typecheck
-npm run build
-npm run watch
+npm run typecheck:gui
+npm run check
 ```
 
-The GUI bundle is `dist/gui-experimental.cjs`, built with the OpenCode GUI plugin preset.
+The plugin lives in `gui/` as plain CommonJS modules loaded directly by OpenCode 2.6:
+
+- `gui/plugin.toml` — manifest (`id = "opencode-go-usage"`, contract 1.15, `capabilities = ["network"]`).
+- `gui/init.js` — window half wiring: host services, `ctx.AddComposerPill`, `ctx.AddSettingsPage`, `ctx.AddCommand`, signals and polling.
+- `gui/state.js`, `gui/backend.js` — target-server state, 60s polling, stale-reading cache, `/api/credential`, Console limits/models, local session stats.
+- `gui/usage.js`, `gui/projection.js`, `gui/credentials.js`, `gui/request.js` — pure parsing, formatting, plan/allowance, projection, credential-selection, and HTTP request logic.
+- `gui/card.js`, `gui/settings-page.js`, `gui/usage-graph.js`, `gui/breakdowns.js`, `gui/info-card.js`, `gui/components.js` — declarative `@opencode/ui` views using semantic tokens; no JSX, Solid, DOM, or custom CSS.
+- `gui/icons/usage-ring-*.svg` — plugin-owned 5%-stepped progress rings for the composer pill, tinted by the pill's `tone`.
+
+`gui/package.json` marks the folder as CommonJS; `gui/tsconfig.json` type-checks the `.js` files against `@opencode/plugin`'s GUI declarations. Tests under `test/` import and exercise the new `gui/*.js` modules directly.
 
 ## Compatibility
 
-OpenCode Desktop 2.2.5+ and the experimental `@opencode/plugin` 2.2.5 GUI API. The pill ring is drawn with a scoped CSS `::before`; if a future app version changes the host pill markup, the pill falls back to its text percentage while the popover and Settings page continue to work.
+OpenCode Desktop 2.6.0+ with the Psychoscript GUI plugin API (`@opencode/plugin` 2.6.0, contract 1.15). The legacy `@opencode/plugin/gui` `.cjs` bundle, Solid/Vite build, and scoped CSS injection were removed; the composer pill's circular indicator now uses the plugin's own `gui/icons/usage-ring-*.svg` icon set. Older Desktop builds that only load legacy `dist/gui-experimental.cjs` bundles are not supported by this version.
 
 ## Changelog
 
