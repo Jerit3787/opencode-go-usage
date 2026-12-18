@@ -203,6 +203,16 @@ it("renders the popover card and wires See all, retry, and refresh-on-open", () 
   expect(text).toContain("Updated just now")
   expect(text).toContain("See all →")
 
+  const bars = findNodes(node, (n) => n.type === "progressBar")
+  expect(
+    bars.map((bar) => [bar.props.key, bar.props.value, bar.props.max, bar.props.tone, bar.props.height]),
+  ).toEqual([
+    ["usage-card-rolling-track", 27, 100, "accent", 4],
+    ["usage-card-weekly-track", 10, 100, "accent", 4],
+    ["usage-card-monthly-track", 78, 100, "warning", 4],
+  ])
+  expect(bars[2].props.label).toBe("Monthly")
+
   const buttons = findNodes(node, (n) => n.type === "button")
   const seeAll = buttons.find((b) => b.props.text === "See all →")
   expect(seeAll).toBeDefined()
@@ -257,6 +267,10 @@ it("renders the settings page with summary, graph, Console breakdown, and info c
   expect(text).toContain("OpenCode Go Teams")
   expect(text).not.toContain("Your OpenCode Go Teams limits and reset times.")
   expect(text).toContain("5-hour limit")
+  const settingsBars = findNodes(node, (n) => n.type === "progressBar")
+  expect(settingsBars.length).toBeGreaterThanOrEqual(3)
+  expect(settingsBars[0].props.height).toBe(6)
+  expect(settingsBars[2].props.tone).toBe("warning")
   expect(text).toContain("View in Console")
   expect(text).toContain("Usage projection")
   expect(text).toContain("Monthly limit 100%")

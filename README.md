@@ -31,7 +31,7 @@ The popover shows the plan name and all three meters. Settings shows the same me
 
 ## What it reads
 
-The plugin runs in the OpenCode Desktop window half as a Psychoscript GUI plugin (`gui/plugin.toml`, contract 1.15, capability `network`). It reads the active `opencode-go` API key through the OpenCode server's `/api/credential` endpoint and calls:
+The plugin runs in the OpenCode Desktop window half as a Psychoscript GUI plugin (`gui/plugin.toml`, contract 1.22, capability `network`). It reads the active `opencode-go` API key through the OpenCode server's `/api/credential` endpoint and calls:
 
 ```
 GET https://opencode.ai/zen/go/v1/usage
@@ -158,22 +158,24 @@ npm run check
 
 The plugin lives in `gui/` as plain CommonJS modules loaded directly by OpenCode 2.6:
 
-- `gui/plugin.toml` — manifest (`id = "opencode-go-usage"`, contract 1.15, `capabilities = ["network"]`).
+- `gui/plugin.toml` — manifest (`id = "opencode-go-usage"`, contract 1.22, `capabilities = ["network"]`).
 - `gui/init.js` — window half wiring: host services, `ctx.AddComposerPill`, `ctx.AddSettingsPage`, `ctx.AddCommand`, signals and polling.
 - `gui/state.js`, `gui/backend.js` — target-server state, 60s polling, stale-reading cache, `/api/credential`, Console limits/models, local session stats.
 - `gui/usage.js`, `gui/projection.js`, `gui/credentials.js`, `gui/request.js` — pure parsing, formatting, plan/allowance, projection, credential-selection, and HTTP request logic.
-- `gui/card.js`, `gui/settings-page.js`, `gui/usage-graph.js`, `gui/breakdowns.js`, `gui/info-card.js`, `gui/components.js` — declarative `@opencode/ui` views using semantic tokens; no JSX, Solid, DOM, or custom CSS.
+- `gui/card.js`, `gui/settings-page.js`, `gui/usage-graph.js`, `gui/breakdowns.js`, `gui/info-card.js`, `gui/components.js` — declarative `@opencode/ui` views using semantic tokens; meter bars use the native `ui.progressBar` node. No JSX, Solid, DOM, or custom CSS.
 - `gui/icons/usage-ring-*.svg` — plugin-owned 5%-stepped progress rings for the composer pill, tinted by the pill's `tone`.
 
 `gui/package.json` marks the folder as CommonJS; `gui/tsconfig.json` type-checks the `.js` files against `@opencode/plugin`'s GUI declarations. Tests under `test/` import and exercise the new `gui/*.js` modules directly.
 
 ## Compatibility
 
-OpenCode Desktop 2.6.0+ with the Psychoscript GUI plugin API (`@opencode/plugin` 2.6.0, contract 1.15). The legacy `@opencode/plugin/gui` `.cjs` bundle, Solid/Vite build, and scoped CSS injection were removed; the composer pill's circular indicator now uses the plugin's own `gui/icons/usage-ring-*.svg` icon set. Older Desktop builds that only load legacy `dist/gui-experimental.cjs` bundles are not supported by this version.
+OpenCode Desktop 2.6.4+ with the Psychoscript GUI plugin API (`@opencode/plugin` 2.6.4, contract 1.22). The legacy `@opencode/plugin/gui` `.cjs` bundle, Solid/Vite build, and scoped CSS injection were removed; the composer pill's circular indicator now uses the plugin's own `gui/icons/usage-ring-*.svg` icon set. Older Desktop builds that only load legacy `dist/gui-experimental.cjs` bundles are not supported by this version.
 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.
+
+**0.2.0** (2026-12-19) — adopts the 2.6.4 GUI SDK: meter bars use the native `ui.progressBar` component and the manifest targets contract 1.22.
 
 **0.1.4** (2026-12-17) — migrates the GUI to the OpenCode 2.6 Psychoscript plugin API and adds projection graph hover inspection.
 

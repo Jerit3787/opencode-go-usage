@@ -45,9 +45,45 @@ function createComponents(ui, system) {
     );
   }
 
+  function clampTrackHeight(height) {
+    return Math.max(2, Math.min(32, Math.round(height)));
+  }
+
+  function progressTone(tone) {
+    switch (tone) {
+      case "warning":
+        return "warning";
+      case "danger":
+        return "danger";
+      case "success":
+        return "success";
+      case "neutral":
+        return "neutral";
+      case "accent":
+        return "accent";
+      default:
+        return undefined;
+    }
+  }
+
   function track(percent, color, opts = {}) {
     const height = typeof opts.height === "number" ? opts.height : 4;
-    const fraction = usage.clampPercent(percent) / 100;
+    const value = usage.clampPercent(percent);
+    const tone = typeof opts.tone === "string" ? progressTone(opts.tone) || "accent" : undefined;
+    if (tone && typeof ui.progressBar === "function") {
+      return ui.progressBar({
+        key: opts.key || "usage-track",
+        w: "full",
+        value,
+        max: 100,
+        tone,
+        height: clampTrackHeight(height),
+        ...(opts.label ? { label: opts.label } : {}),
+      });
+    }
+    // Per-model breakdown bars keep their own colors, so they still use the
+    // two-segment track when no semantic tone is given.
+    const fraction = value / 100;
     const children = [];
     if (fraction > 0) {
       children.push(
@@ -141,9 +177,11 @@ function createComponents(ui, system) {
       );
     }
     children.push(
-      track(win.percent, usage.usageFill(tone), {
+      track(win.percent, null, {
         key: `${key}-track`,
         height,
+        tone,
+        label: label,
       }),
     );
     return ui.col({ key, w: "full", gap: 6 }, children);

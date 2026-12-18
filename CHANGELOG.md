@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+### Changed
+
+- Meter tracks in the popover card and Settings page now use the native
+  `ui.progressBar` component (value/max with accent, warning, and danger
+  tones, 4 pt compact and 6 pt large heights, and accessible labels) instead
+  of hand-built grow rows. Per-model breakdown bars keep their model colors.
+- Upgraded `@opencode/plugin` to 2.6.4 / GUI contract 1.22 (manifest version
+  synced with the package at 0.2.0).
+
 ## [0.1.4] - 2026-12-17
 
 ### Added
@@ -85,4 +96,5 @@ Initial public release.
 [0.1.2]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.1...v0.1.2
 [0.1.3]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.2...v0.1.3
 [0.1.4]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.3...v0.1.4
-[Unreleased]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.4...HEAD
+[0.2.0]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.1.4...v0.2.0
+[Unreleased]: https://github.com/Jerit3787/opencode-go-usage/compare/v0.2.0...HEAD
