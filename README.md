@@ -108,6 +108,16 @@ Overrides require the object form of the plugin entry:
 
 If the calculated total and the server monthly meter differ, the card shows both numbers. The server meter is authoritative; the card does not fabricate a matching allowance. The model card prorates the first calendar day from the exact Go period start, so usage before an upgrade is excluded; remaining differences are meter rounding. When Console is not connected, the card falls back to this server's local session stats (`/api/experimental/session/stats?from=...&to=...&tools=none`) and labels the source as local. Local spend can miss other clients and models whose cost was not recorded.
 
+## Install from OpenPlugins
+
+Install the OpenPlugins Marketplace plugin in OpenCode Desktop:
+
+```sh
+opencode plugin add github:openplugins-io/opencode-marketplace
+```
+
+Then open **Settings → Marketplace** and install **OpenCode Go Usage** from the seeded `openplugins-io/marketplace` source. You can also install the local directory directly with the steps below.
+
 ## Install
 
 Clone the plugin directory and add its absolute path to the global `~/.config/opencode/opencode.jsonc`:
