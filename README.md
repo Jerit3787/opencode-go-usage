@@ -113,7 +113,7 @@ If the calculated total and the server monthly meter differ, the card shows both
 Clone the plugin directory and add its absolute path to the global `~/.config/opencode/opencode.jsonc`:
 
 ```sh
-git clone https://github.com/Jerit3787/opencode-go-usage.git
+git clone https://github.com/openplugins-io/opencode-go-usage.git
 cd opencode-go-usage
 ```
 
